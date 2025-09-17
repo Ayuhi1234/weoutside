@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wanderlust - A Travel Story</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Base styles */
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* Hero Video Background */
+        #home {
+            position: relative;
+            overflow: hidden;
+        }
+
+        #bg-video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            z-index: -1;
+            transform: translateX(-50%) translateY(-50%);
+            object-fit: cover;
+        }
+
+        /* Custom Component Styles */
+        .section-title {
+            font-family: 'Lora', serif;
+            font-size: 2.25rem; /* 36px */
+        }
+        @media (min-width: 768px) {
+            .section-title {
+                font-size: 2.75rem; /* 44px */
+            }
+        }
+        .section-subtitle {
+            font-size: 1.125rem; /* 18px */
+            color: #4b5563; /* text-gray-600 */
+            max-width: 600px;
+            margin: 0.5rem auto 0;
+        }
+
+        .cta-btn {
+            padding: 0.75rem 2rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            transition: all 0.3s ease;
+        }
+        .cta-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+        
+        /* Navigation Link Hover Effect */
+        .nav-link {
+            position: relative;
+            padding-bottom: 4px;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: currentColor;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Destination Cards */
+        .destination-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 0.75rem; /* increased roundness */
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            height: 400px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+        }
+        .destination-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+        .destination-card img {
+            transition: transform 0.4s ease;
+        }
+        .destination-card:hover img {
+            transform: scale(1.1);
+        }
+        .destination-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.85), transparent);
+            color: white;
+            padding: 1.5rem;
+            text-align: left;
+            transform: translateY(100%);
+            opacity: 0;
+            transition: all 0.4s ease;
+        }
+        .destination-card:hover .destination-overlay {
+             transform: translateY(0);
+             opacity: 1;
+        }
+        
+        /* Gallery Grid Item Hover */
+        .gallery-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            z-index: 10;
+            position: relative;
+        }
+
+        /* Form Inputs */
+        .form-input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #0ea5e9; /* sky-500 */
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.4);
+        }
+
+        /* Animation on Scroll */
+        .animate-on-scroll {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .animate-on-scroll.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Modal Transitions */
+        .modal-container {
+            transition: opacity 0.3s ease;
+        }
+        .modal-content {
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            transform: scale(0.95);
+            opacity: 0;
+        }
+        .modal-container.flex .modal-content {
+            transform: scale(1);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-[#fdfdfd] text-gray-700 font-sans">
+
+    <header id="header" class="fixed top-0 left-0 w-full z-50 transition-all duration-300">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="text-2xl font-serif font-bold text-white transition-colors duration-300" id="logo">Weoutside</a>
+            <div class="hidden md:flex items-center space-x-8" id="nav-menu">
+                <a href="#home" class="nav-link text-white">Home</a>
+                <a href="#destinations" class="nav-link text-white">Destinations</a>
+                <a href="#adventures" class="nav-link text-white">Adventures</a>
+                <a href="#blog" class="nav-link text-white">Blog</a>
+                <a href="#gallery" class="nav-link text-white">Gallery</a>
+                <a href="#contact" class="nav-link text-white">Contact</a>
+            </div>
+            <div class="hidden md:flex items-center space-x-4">
+                <button id="login-btn" class="text-white font-semibold px-4 py-2 rounded-md hover:bg-white hover:bg-opacity-20 transition-all">Login</button>
+            </div>
+             <div class="md:hidden">
+                <button id="mobile-menu-btn" class="text-white focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                </button>
+            </div>
+        </nav>
+        <div id="mobile-menu" class="hidden md:hidden bg-black bg-opacity-90">
+            <a href="#home" class="block text-white text-center py-3 hover:bg-gray-700 transition-colors">Home</a>
+            <a href="#destinations" class="block text-white text-center py-3 hover:bg-gray-700 transition-colors">Destinations</a>
+            <a href="#adventures" class="block text-white text-center py-3 hover:bg-gray-700 transition-colors">Adventures</a>
+            <a href="#blog" class="block text-white text-center py-3 hover:bg-gray-700 transition-colors">Blog</a>
+            <a href="#gallery" class="block text-white text-center py-3 hover:bg-gray-700 transition-colors">Gallery</a>
+            <a href="#contact" class="block text-white text-center py-3 hover:bg-gray-700 transition-colors">Contact</a>
+            <div class="text-center py-3 border-t border-gray-700">
+                 <button id="mobile-login-btn" class="text-white font-semibold">Login</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section id="home" class="h-screen w-full flex items-center justify-center text-center text-white">
+            <video autoplay loop muted playsinline id="bg-video">
+                <source src="244755_small.mp4" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+            <div class="absolute top-0 left-0 w-full h-full bg-black bg-opacity-50"></div>
+            <div class="z-10 animate-on-scroll is-visible">
+                <h1 class="text-4xl sm:text-5xl md:text-7xl font-serif font-bold tracking-wider leading-tight">Your Story Awaits</h1>
+                <p class="text-lg md:text-xl mt-4 font-light max-w-xl mx-auto">Discover the world, one adventure at a time. Let your curiosity be your compass.</p>
+                <div class="mt-8 space-x-4">
+                    <a href="#blog" class="cta-btn bg-white text-gray-800">Explore Stories</a>
+                    <a href="#destinations" class="cta-btn border-2 border-white text-white">Discover Places</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="destinations" class="py-20 bg-white">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="section-title animate-on-scroll">Featured Destinations</h2>
+                <p class="section-subtitle animate-on-scroll">Handpicked locations that tell a story and promise an unforgettable experience.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-12 animate-on-scroll" data-stagger-children="true">
+                    <div class="destination-card">
+                        <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=2070" alt="Mountain Peaks" class="w-full h-full object-cover">
+                        <div class="destination-overlay">
+                            <h3 class="text-2xl font-serif">The Alps, Switzerland</h3>
+                            <p class="text-sm mt-1">Majestic peaks and serene valleys.</p>
+                        </div>
+                    </div>
+                    <div class="destination-card">
+                        <img src="https://images.unsplash.com/photo-1473625247510-8ceb1760943f?q=80&w=2069" alt="Coastal View" class="w-full h-full object-cover">
+                        <div class="destination-overlay">
+                            <h3 class="text-2xl font-serif">Amalfi Coast, Italy</h3>
+                             <p class="text-sm mt-1">Sun-kissed cliffs and azure waters.</p>
+                        </div>
+                    </div>
+                    <div class="destination-card">
+                        <img src="tree-7040298_1280.jpg" alt="Lush Forest" class="w-full h-full object-cover">
+                        <div class="destination-overlay">
+                            <h3 class="text-2xl font-serif">Kyoto, Japan</h3>
+                             <p class="text-sm mt-1">Ancient temples nestled in tranquil forests.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="adventures" class="py-20 bg-gray-50">
+             <div class="container mx-auto px-6 text-center">
+                <h2 class="section-title animate-on-scroll">Types of Adventure</h2>
+                <p class="section-subtitle animate-on-scroll">Whether you seek thrills or tranquility, there's a journey for every soul.</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-12 mt-12 text-center animate-on-scroll" data-stagger-children="true">
+                    <div class="adventure-item p-6">
+                        <svg class="w-16 h-16 mx-auto text-sky-600 mb-4 transition-transform duration-300 hover:scale-110" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h7.5"/>
+                        </svg>
+                        <h3 class="text-2xl font-serif mt-4">Trekking</h3>
+                        <p class="mt-2 text-gray-600">Conquer peaks and witness breathtaking panoramic views.</p>
+                    </div>
+                    <div class="adventure-item p-6">
+                         <svg class="w-16 h-16 mx-auto text-green-600 mb-4 transition-transform duration-300 hover:scale-110" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
+                        </svg>
+                        <h3 class="text-2xl font-serif mt-4">Rafting</h3>
+                        <p class="mt-2 text-gray-600">Navigate wild rivers and experience the thrill of the rapids.</p>
+                    </div>
+                    <div class="adventure-item p-6">
+                        <svg class="w-16 h-16 mx-auto text-gray-800 mb-4 transition-transform duration-300 hover:scale-110" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                           <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 6.75C6.75 5.64543 7.64543 4.75 8.75 4.75H15.25C16.3546 4.75 17.25 5.64543 17.25 6.75V19.25L12 14.75L6.75 19.25V6.75Z" />
+                        </svg>
+                        <h3 class="text-2xl font-serif mt-4">Cultural</h3>
+                        <p class="mt-2 text-gray-600">Immerse yourself in local traditions, arts, and history.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="blog" class="py-20 bg-white">
+            <div class="container mx-auto px-6">
+                <h2 class="section-title text-center animate-on-scroll">From the Journal</h2>
+                <p class="section-subtitle text-center animate-on-scroll">Real stories and insights from our travels around the globe.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 mt-12 animate-on-scroll" data-stagger-children="true">
+                    <div class="blog-post group overflow-hidden rounded-lg">
+                        <img src="https://images.unsplash.com/photo-1454496522488-7a8e488e8606?q=80&w=2070" class="rounded-lg shadow-md w-full h-60 object-cover transition-transform duration-500 group-hover:scale-105" alt="Blog post image">
+                        <div class="p-4">
+                            <h3 class="text-xl font-serif font-semibold mb-2">A Week in the Himalayas</h3>
+                            <p class="text-gray-600 text-sm">An unforgettable journey through winding trails, serene monasteries, and the highest peaks on Earth.</p>
+                            <a href="#" class="inline-block mt-4 text-sky-600 font-semibold group-hover:underline">Read More →</a>
+                        </div>
+                    </div>
+                    <div class="blog-post group overflow-hidden rounded-lg">
+                        <img src="https://images.unsplash.com/photo-1502602898657-3e91760c0341?q=80&w=2070" class="rounded-lg shadow-md w-full h-60 object-cover transition-transform duration-500 group-hover:scale-105" alt="Blog post image">
+                        <div class="p-4">
+                            <h3 class="text-xl font-serif font-semibold mb-2">Chasing Parisian Sunsets</h3>
+                            <p class="text-gray-600 text-sm">Discovering the hidden cafes and artistic soul of Paris, one cobblestone street at a time.</p>
+                            <a href="#" class="inline-block mt-4 text-sky-600 font-semibold group-hover:underline">Read More →</a>
+                        </div>
+                    </div>
+                    <div class="blog-post group overflow-hidden rounded-lg">
+                        <img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=2070" class="rounded-lg shadow-md w-full h-60 object-cover transition-transform duration-500 group-hover:scale-105" alt="Blog post image">
+                        <div class="p-4">
+                            <h3 class="text-xl font-serif font-semibold mb-2">Lost in the Sahara</h3>
+                            <p class="text-gray-600 text-sm">The silence of the desert is a language of its own. A story of sand dunes, starry nights, and self-discovery.</p>
+                            <a href="#" class="inline-block mt-4 text-sky-600 font-semibold group-hover:underline">Read More →</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="gallery" class="py-20 bg-gray-50">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="section-title animate-on-scroll">Captured Moments</h2>
+                <p class="section-subtitle animate-on-scroll">A glimpse into the stunning landscapes and vibrant cultures we've encountered.</p>
+                <div class="gallery-grid mt-12 animate-on-scroll" data-stagger-children="true">
+                    <img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?q=80&w=2074" alt="Gallery image" class="gallery-item w-full h-full object-cover rounded-lg transition-all duration-300 cursor-pointer">
+                    <img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?q=80&w=2070" alt="Gallery image" class="gallery-item w-full h-full object-cover rounded-lg transition-all duration-300 cursor-pointer">
+                    <img src="https://images.unsplash.com/photo-1475924156734-496f6cac6ec1?q=80&w=2070" alt="Gallery image" class="gallery-item w-full h-full object-cover rounded-lg transition-all duration-300 cursor-pointer">
+                    <img src="https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?q=80&w=2070" alt="Gallery image" class="gallery-item w-full h-full object-cover rounded-lg transition-all duration-300 cursor-pointer">
+                    <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=2070" alt="Gallery image" class="gallery-item w-full h-full object-cover rounded-lg transition-all duration-300 cursor-pointer">
+                    <img src="https://images.unsplash.com/photo-1505144808419-1957a94ca61e?q=80&w=1970" alt="Gallery image" class="gallery-item w-full h-full object-cover rounded-lg transition-all duration-300 cursor-pointer">
+                </div>
+            </div>
+        </section>
+        
+        <div id="lightbox" class="fixed top-0 left-0 w-full h-full bg-black bg-opacity-90 flex items-center justify-center z-[99] hidden">
+            <span id="lightbox-close" class="absolute top-8 right-8 text-white text-5xl cursor-pointer hover:scale-110 transition-transform">×</span>
+            <img id="lightbox-img" src="" alt="Full-size gallery image" class="max-w-[90%] max-h-[90%] object-contain rounded-lg">
+        </div>
+
+        <section id="contact" class="py-20 bg-white">
+            <div class="container mx-auto px-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                    <div class="animate-on-scroll">
+                        <h2 class="section-title text-left">Get In Touch</h2>
+                        <p class="mt-4 text-gray-600">Have a question, a story to share, or an idea for collaboration? I'd love to hear from you. Drop a message below.</p>
+                        <form class="mt-8 space-y-4">
+                            <input type="text" placeholder="Your Name" class="form-input">
+                            <input type="email" placeholder="Your Email" class="form-input">
+                            <textarea placeholder="Your Message" rows="5" class="form-input"></textarea>
+                            <button type="submit" class="cta-btn bg-gray-800 text-white w-full">Send Message</button>
+                        </form>
+                    </div>
+                    <div class="h-96 md:h-full w-full rounded-lg shadow-md bg-gray-200 animate-on-scroll overflow-hidden">
+                         <iframe src="http://googleusercontent.com/maps.google.com/2" class="grayscale" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-900 text-gray-300">
+        <div class="container mx-auto px-6 pt-16 pb-8">
+            <div class="text-center mb-12 animate-on-scroll">
+                <h3 class="text-3xl font-serif text-white">Join the Journey</h3>
+                <p class="mt-2 max-w-md mx-auto">Subscribe to get the latest stories, travel guides, and exclusive offers delivered to your inbox.</p>
+                <form id="subscribe-form" class="mt-6 flex flex-col sm:flex-row justify-center items-center w-full max-w-lg mx-auto gap-2">
+                    <input id="subscribe-email" type="email" placeholder="your.email@example.com" class="w-full sm:w-auto flex-grow p-3 rounded-md text-gray-800 focus:outline-none" required>
+                    <button type="submit" class="w-full sm:w-auto bg-sky-600 hover:bg-sky-700 text-white px-6 py-3 rounded-md transition-colors cta-btn">Subscribe</button>
+                </form>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-center sm:text-left mb-10">
+                <div class="animate-on-scroll">
+                    <h4 class="text-xl font-serif text-white mb-4">Wanderlust</h4>
+                    <p class="text-sm">Exploring the world, one story at a time. Inspiring curiosity and a passion for adventure.</p>
+                </div>
+                <div class="animate-on-scroll">
+                    <h4 class="text-lg font-semibold text-white mb-4">Quick Links</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#destinations" class="hover:text-white transition-colors">Destinations</a></li>
+                        <li><a href="#adventures" class="hover:text-white transition-colors">Adventures</a></li>
+                        <li><a href="#blog" class="hover:text-white transition-colors">Blog</a></li>
+                        <li><a href="#contact" class="hover:text-white transition-colors">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="animate-on-scroll">
+                    <h4 class="text-lg font-semibold text-white mb-4">Information</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#" id="about-link" class="hover:text-white transition-colors">About Us</a></li>
+                        <li><a href="#" id="privacy-link" class="hover:text-white transition-colors">Privacy Policy</a></li>
+                        <li><a href="#" id="terms-link" class="hover:text-white transition-colors">Terms & Conditions</a></li>
+                    </ul>
+                </div>
+                <div class="animate-on-scroll">
+                    <h4 class="text-lg font-semibold text-white mb-4">Follow Us</h4>
+                    <div class="flex justify-center sm:justify-start space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition-transform hover:scale-110" aria-label="Facebook"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.494v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.323-1.325z"/></svg></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-transform hover:scale-110" aria-label="Instagram"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.85s-.011 3.584-.069 4.85c-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07s-3.584-.012-4.85-.07c-3.252-.148-4.771-1.691-4.919-4.919-.058-1.265-.069-1.645-.069-4.85s.011-3.584.069-4.85c.149-3.225 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.85-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948s.014 3.667.072 4.947c.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072s3.667-.014 4.947-.072c4.358-.2 6.78-2.618 6.98-6.98.059-1.281.073-1.689.073-4.948s-.014-3.667-.072-4.947c-.2-4.358-2.618-6.78-6.98-6.98-1.281-.059-1.689-.073-4.948-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.162 6.162 6.162 6.162-2.759 6.162-6.162-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4s1.791-4 4-4 4 1.79 4 4-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44 1.441-.645 1.441-1.44c0-.795-.645-1.44-1.441-1.44z"/></svg></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-transform hover:scale-110" aria-label="Twitter"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616v.064c0 2.298 1.634 4.212 3.793 4.649-.65.177-1.353.23-2.073.188.58 1.883 2.264 3.256 4.253 3.294-1.711 1.341-3.882 2.143-6.223 2.083 2.203 1.433 4.823 2.27 7.602 2.27 8.924 0 13.9-7.568 13.5-14.24 1.061-.768 1.98-1.723 2.7-2.817z"/></svg></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 pt-8 border-t border-gray-700 text-center text-sm text-gray-400">
+                <p>&copy; 2025 Wanderlust. All Rights Reserved. Crafted with passion.</p>
+            </div>
+        </div>
+    </footer>
+
+
+    <div id="auth-modal-container" class="modal-container fixed inset-0 bg-black bg-opacity-60 z-[99] hidden items-center justify-center p-4">
+        <div id="login-modal" class="modal-content bg-white p-8 rounded-lg shadow-xl w-full max-w-md relative">
+            <button id="close-login-modal" class="absolute top-4 right-4 text-2xl hover:text-sky-600 transition-colors">×</button>
+            <h2 class="text-2xl font-serif text-center mb-6">Login</h2>
+            <form class="space-y-4">
+                <input type="email" placeholder="Email" class="form-input">
+                <input type="password" placeholder="Password" class="form-input">
+                <button type="submit" class="cta-btn bg-gray-800 text-white w-full">Login</button>
+                <p class="text-center text-sm">Don't have an account? <a href="#" id="show-signup" class="text-sky-600 hover:underline">Sign up</a></p>
+            </form>
+        </div>
+        <div id="signup-modal" class="modal-content bg-white p-8 rounded-lg shadow-xl w-full max-w-md relative hidden">
+            <button id="close-signup-modal" class="absolute top-4 right-4 text-2xl hover:text-sky-600 transition-colors">×</button>
+            <h2 class="text-2xl font-serif text-center mb-6">Create Account</h2>
+            <form class="space-y-4">
+                <input type="text" placeholder="Name" class="form-input">
+                <input type="email" placeholder="Email" class="form-input">
+                <input type="password" placeholder="Password" class="form-input">
+                <input type="password" placeholder="Confirm Password" class="form-input">
+                <button type="submit" class="cta-btn bg-gray-800 text-white w-full">Sign Up</button>
+                 <p class="text-center text-sm">Already have an account? <a href="#" id="show-login" class="text-sky-600 hover:underline">Log in</a></p>
+            </form>
+        </div>
+    </div>
+
+    <div id="content-modal-container" class="modal-container fixed inset-0 bg-black bg-opacity-60 z-[99] hidden items-center justify-center p-4">
+        <div class="modal-content bg-white p-8 rounded-lg shadow-xl w-full max-w-3xl relative max-h-[90vh] overflow-y-auto">
+            <button class="modal-close-btn absolute top-4 right-4 text-2xl hover:text-sky-600 transition-colors">×</button>
+            <h2 id="modal-title" class="text-3xl font-serif mb-6"></h2>
+            <div id="modal-content" class="prose max-w-none text-gray-600">
+                </div>
+        </div>
+    </div>
+
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- Header Scroll Effect ---
+        const header = document.getElementById('header');
+        const navLinks = document.querySelectorAll('#nav-menu a, #login-btn, #logo');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                header.classList.add('bg-white', 'shadow-lg');
+                navLinks.forEach(link => {
+                    link.classList.remove('text-white');
+                    link.classList.add('text-gray-800');
+                });
+            } else {
+                header.classList.remove('bg-white', 'shadow-lg');
+                navLinks.forEach(link => {
+                    link.classList.remove('text-gray-800');
+                    link.classList.add('text-white');
+                });
+            }
+        });
+
+        // --- Mobile Menu Toggle ---
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        // Close mobile menu when a link is clicked
+        document.querySelectorAll('#mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        // --- Animate on Scroll with Intersection Observer ---
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    // Stagger children if attribute is present
+                    if (entry.target.dataset.staggerChildren) {
+                        const children = entry.target.children;
+                        for (let i = 0; i < children.length; i++) {
+                            children[i].style.transitionDelay = `${i * 150}ms`;
+                        }
+                    }
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.animate-on-scroll').forEach(el => {
+            observer.observe(el);
+        });
+
+
+        // --- Gallery Lightbox ---
+        const galleryItems = document.querySelectorAll('.gallery-item');
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const lightboxClose = document.getElementById('lightbox-close');
+
+        galleryItems.forEach(item => {
+            item.addEventListener('click', () => {
+                lightbox.classList.remove('hidden');
+                lightboxImg.src = item.src;
+            });
+        });
+        const closeLightbox = () => lightbox.classList.add('hidden');
+        lightboxClose.addEventListener('click', closeLightbox);
+        lightbox.addEventListener('click', (e) => (e.target === lightbox) && closeLightbox());
+
+
+        // --- Authentication Modals Logic ---
+        const authModalContainer = document.getElementById('auth-modal-container');
+        const loginModal = document.getElementById('login-modal');
+        const signupModal = document.getElementById('signup-modal');
+        const loginButtons = [document.getElementById('login-btn'), document.getElementById('mobile-login-btn')];
+        const showSignupBtn = document.getElementById('show-signup');
+        const showLoginBtn = document.getElementById('show-login');
+
+        const openAuthModal = () => {
+            authModalContainer.classList.remove('hidden');
+            authModalContainer.classList.add('flex');
+            loginModal.classList.remove('hidden');
+            signupModal.classList.add('hidden');
+        };
+
+        const closeAuthModal = () => {
+            authModalContainer.classList.add('hidden');
+            authModalContainer.classList.remove('flex');
+        };
+
+        loginButtons.forEach(btn => btn.addEventListener('click', openAuthModal));
+        document.getElementById('close-login-modal').addEventListener('click', closeAuthModal);
+        document.getElementById('close-signup-modal').addEventListener('click', closeAuthModal);
+        
+        showSignupBtn.addEventListener('click', e => {
+            e.preventDefault();
+            loginModal.classList.add('hidden');
+            signupModal.classList.remove('hidden');
+        });
+
+        showLoginBtn.addEventListener('click', e => {
+            e.preventDefault();
+            signupModal.classList.add('hidden');
+            loginModal.classList.remove('hidden');
+        });
+
+        authModalContainer.addEventListener('click', e => (e.target === authModalContainer) && closeAuthModal());
+
+
+        // --- Footer Subscription Form ---
+        const subscribeForm = document.getElementById('subscribe-form');
+        subscribeForm.addEventListener('submit', e => {
+            e.preventDefault();
+            const emailInput = document.getElementById('subscribe-email');
+            if (emailInput.value) {
+                alert(`Thank you for subscribing, ${emailInput.value}!`);
+                emailInput.value = '';
+            } else {
+                alert('Please enter a valid email address.');
+            }
+        });
+
+        // --- Dynamic Content Modals ---
+        const contentModalContainer = document.getElementById('content-modal-container');
+        const modalTitle = document.getElementById('modal-title');
+        const modalContent = document.getElementById('modal-content');
+
+        const modalData = {
+            'privacy-link': { title: 'Privacy Policy', content: `<p class="mb-4"><strong>Last Updated: September 17, 2025</strong></p><p>Your privacy is important to us. It is Wanderlust's policy to respect your privacy regarding any information we may collect from you. We only ask for personal information when we truly need it to provide a service to you. We won’t share any personally identifying information publicly or with third-parties, except when required to by law.</p>`},
+            'terms-link': { title: 'Terms & Conditions', content: `<p class="mb-4"><strong>Last Updated: September 17, 2025</strong></p><p>By accessing this website, you are agreeing to be bound by these website Terms and Conditions of Use. The materials contained in this web site are protected by applicable copyright and trademark law. Permission is granted to temporarily download one copy of the materials for personal, non-commercial transitory viewing only.</p>`},
+            'about-link': { title: 'About Us', content: `<p class="mb-4">Wanderlust was born from a simple, yet powerful idea: that travel is more than just seeing new places. It's about the stories we create, the people we meet, and the perspectives we gain. Our mission is to inspire and empower you to explore the world with curiosity and passion.</p>`}
+        };
+
+        const openContentModal = id => {
+            const data = modalData[id];
+            if (data) {
+                modalTitle.textContent = data.title;
+                modalContent.innerHTML = data.content;
+                contentModalContainer.classList.remove('hidden');
+                contentModalContainer.classList.add('flex');
+            }
+        };
+
+        const closeContentModal = () => {
+            contentModalContainer.classList.add('hidden');
+            contentModalContainer.classList.remove('flex');
+        };
+
+        ['privacy-link', 'terms-link', 'about-link'].forEach(id => {
+            document.getElementById(id).addEventListener('click', e => {
+                e.preventDefault();
+                openContentModal(id);
+            });
+        });
+
+        document.querySelectorAll('.modal-close-btn').forEach(btn => btn.addEventListener('click', closeContentModal));
+        contentModalContainer.addEventListener('click', e => (e.target === contentModalContainer) && closeContentModal());
+    });
+    </script>
+</body>
+</html>
